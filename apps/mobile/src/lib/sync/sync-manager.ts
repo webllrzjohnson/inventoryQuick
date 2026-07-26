@@ -88,6 +88,14 @@ export async function triggerSync(): Promise<SyncReport | null> {
       lastError: report.error,
     });
     await cleanupSyncedOutbox();
+    const { useWorkspace } = await import("@/features/workspace/workspace");
+    const orgId = useWorkspace.getState().orgId;
+    if (orgId) {
+      const { maybeNotifyLowStock } = await import(
+        "@/features/notifications/low-stock"
+      );
+      void maybeNotifyLowStock(orgId);
+    }
     return report;
   } finally {
     useSyncStore.setState({ running: false });

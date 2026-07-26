@@ -47,6 +47,13 @@
         {
           "cameraPermission": "Allow InventoryQuick to scan barcodes and QR codes for inventory."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#0F62FE"
+        }
       ]
     ],
     "experiments": {

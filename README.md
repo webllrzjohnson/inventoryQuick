@@ -4,17 +4,18 @@ Offline-first parts and supplies inventory for building superintendents,
 maintenance teams, landlords, and property managers. iOS and Android from a
 single Expo codebase, backed by Supabase (Postgres + RLS).
 
-**Status (2026-07-26):** Phase 0–1 complete; Phase 2 partially shipped (scan,
-locations, transfer/adjust). See [docs/STATUS.md](docs/STATUS.md). Full product
-plan: [docs/plan.md](docs/plan.md).
+**Status (2026-07-26):** Phase 0–2 essentially complete (photos/suppliers
+deferred). See [docs/STATUS.md](docs/STATUS.md). Full product plan:
+[docs/plan.md](docs/plan.md).
 
 ## Repository layout
 
 - `apps/mobile` — Expo (React Native, TypeScript, Expo Router) app
 - `packages/shared` — shared domain logic: Zod schemas, roles/permissions,
-  transaction math, and the offline sync engine (pure TS, unit-tested)
+  transaction math, CSV/reorder helpers, and the offline sync engine
 - `supabase/migrations` — database schema, RLS policies, and the atomic
   `apply_inventory_transactions` RPC
+- `supabase/seed.sql` — local demo user + sample inventory (`pnpm db:reset`)
 - `supabase/tests` — pgTAP tests for tenant isolation and the ledger RPC
 - `docs/` — product plan and implementation status
 - `.agents/skills` — engineering workflow skills used by coding agents
@@ -22,11 +23,18 @@ plan: [docs/plan.md](docs/plan.md).
 ## What works today
 
 - Email/password auth (register, verify, reset) and workspace creation
-- Buildings, nested storage locations, inventory items
-- Stock actions: receive, use, transfer, count adjust (offline-capable via outbox)
+- Buildings, nested storage locations, inventory items (category + reorder qty)
+- Stock actions: receive, use, return, transfer, adjust, damaged, disposed, correct
+- Reorder list + optional local low-stock notifications (native)
+- CSV export for inventory, reorder, and transactions
 - Local SQLite cache + sync engine with pending/failed status UI
-- Tabs: Dashboard, Inventory, Scan (camera + manual barcode), Activity, More
+- Tabs: Dashboard, Inventory, Scan, Activity, More
 - Web smoke path uses sql.js (native uses on-disk expo-sqlite)
+
+### Local demo account
+
+After `pnpm db:reset`, sign in with `demo@inventoryquick.local` /
+`demo-password-1`.
 
 ## Architecture in one paragraph
 

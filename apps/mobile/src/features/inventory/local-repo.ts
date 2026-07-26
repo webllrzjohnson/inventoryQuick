@@ -255,3 +255,100 @@ export async function listLocations(
     label: row.parent_name ? `${row.parent_name} / ${row.name}` : row.name,
   }));
 }
+
+export interface CategoryRow {
+  id: string;
+  name: string;
+}
+
+export async function listCategories(orgId: string): Promise<CategoryRow[]> {
+  const db = await getDb();
+  return db.getAllAsync<CategoryRow>(
+    `select id, name from categories
+     where org_id is null or org_id = ?
+     order by name collate nocase asc`,
+    [orgId],
+  );
+}
+
+export interface ReorderRow extends ItemListRow {
+  reorder_qty: number | null;
+  suggested_order: number;
+  category_name: string | null;
+}
+
+function parseItemMeta(data: string): {
+  reorder_qty: number | null;
+  category_id: string | null;
+} {
+  try {
+    const raw = JSON.parse(data) as {
+      reorder_qty?: number | null;
+      category_id?: string | null;
+    };
+    return {
+      reorder_qty:
+        typeof raw.reorder_qty === "number" ? raw.reorder_qty : null,
+      category_id: raw.category_id ?? null,
+    };
+  } catch {
+    return { reorder_qty: null, category_id: null };
+  }
+}
+
+/** Low-stock items with a suggested purchase quantity for the reorder list. */
+export async function listReorderItems(orgId: string): Promise<ReorderRow[]> {
+  const { suggestedReorderQty } = await import("@inventory/shared");
+  const db = await getDb();
+  const items = await db.getAllAsync<ItemListRow & { data: string }>(
+    `with balances as (
+       select item_id, sum(quantity) as total
+       from inventory_balances
+       group by item_id
+     ),
+     ${PENDING_DELTAS_CTE}
+     select
+       i.id, i.name, i.barcode, i.min_stock, i.unit_of_measure, i.data,
+       coalesce(b.total, 0) + coalesce(p.delta, 0) as total_quantity,
+       case when i.min_stock > 0
+              and coalesce(b.total, 0) + coalesce(p.delta, 0) <= i.min_stock
+            then 1 else 0 end as is_low_stock,
+       case when p.item_id is not null then 1 else 0 end as has_pending
+     from inventory_items i
+     left join balances b on b.item_id = i.id
+     left join pending_deltas p on p.item_id = i.id
+     where i.org_id = ? and i.archived_at is null
+     order by i.name collate nocase asc`,
+    [orgId],
+  );
+
+  const categories = await listCategories(orgId);
+  const catById = new Map(categories.map((c) => [c.id, c.name]));
+
+  return items
+    .filter((i) => i.is_low_stock === 1)
+    .map((i) => {
+      const meta = parseItemMeta(i.data);
+      const suggested = suggestedReorderQty(
+        i.total_quantity,
+        i.min_stock,
+        meta.reorder_qty,
+      );
+      return {
+        id: i.id,
+        name: i.name,
+        barcode: i.barcode,
+        min_stock: i.min_stock,
+        unit_of_measure: i.unit_of_measure,
+        total_quantity: i.total_quantity,
+        is_low_stock: i.is_low_stock,
+        has_pending: i.has_pending,
+        reorder_qty: meta.reorder_qty,
+        suggested_order: suggested,
+        category_name: meta.category_id
+          ? (catById.get(meta.category_id) ?? null)
+          : null,
+      };
+    });
+}
+

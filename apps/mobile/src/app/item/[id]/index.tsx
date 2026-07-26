@@ -115,6 +115,54 @@ export default function ItemDetail() {
                   style={{ flex: 1 }}
                 />
               </View>
+              <View style={{ flexDirection: "row", gap: Spacing.sm }}>
+                <Button
+                  title="Return"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/item/[id]/action",
+                      params: { id, type: "returned" },
+                    })
+                  }
+                  style={{ flex: 1 }}
+                />
+                <Button
+                  title="Damaged"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/item/[id]/action",
+                      params: { id, type: "damaged" },
+                    })
+                  }
+                  style={{ flex: 1 }}
+                />
+              </View>
+              <View style={{ flexDirection: "row", gap: Spacing.sm }}>
+                <Button
+                  title="Dispose"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/item/[id]/action",
+                      params: { id, type: "disposed" },
+                    })
+                  }
+                  style={{ flex: 1 }}
+                />
+                <Button
+                  title="Correct"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/item/[id]/action",
+                      params: { id, type: "correction" },
+                    })
+                  }
+                  style={{ flex: 1 }}
+                />
+              </View>
               <AppText variant="heading">History</AppText>
             </View>
           ) : null

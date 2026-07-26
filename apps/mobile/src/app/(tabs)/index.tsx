@@ -82,9 +82,9 @@ export default function Dashboard() {
               style={{ flex: 1 }}
             />
             <Button
-              title="Add building"
+              title="Reorder"
               variant="secondary"
-              onPress={() => router.push("/building/new")}
+              onPress={() => router.push("/reorder")}
               style={{ flex: 1 }}
             />
           </View>

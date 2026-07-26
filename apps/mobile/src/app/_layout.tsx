@@ -57,6 +57,7 @@ export default function RootLayout() {
             name="location/new"
             options={{ title: "New location" }}
           />
+          <Stack.Screen name="reorder" options={{ title: "Reorder list" }} />
         </Stack>
       </ThemeProvider>
     </QueryClientProvider>

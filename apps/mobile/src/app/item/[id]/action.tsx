@@ -24,13 +24,25 @@ import { useTheme } from "@/hooks/use-theme";
 import { queryClient } from "@/lib/query";
 import { useSyncStore } from "@/lib/sync/sync-manager";
 
-type ActionType = "received" | "used" | "transfer" | "count_adjustment";
+type ActionType =
+  | "received"
+  | "used"
+  | "transfer"
+  | "count_adjustment"
+  | "returned"
+  | "damaged"
+  | "disposed"
+  | "correction";
 
 const TITLES: Record<ActionType, string> = {
   received: "Receive stock",
   used: "Use stock",
   transfer: "Transfer stock",
   count_adjustment: "Adjust count",
+  returned: "Return stock",
+  damaged: "Mark damaged",
+  disposed: "Dispose stock",
+  correction: "Correct count",
 };
 
 export default function ItemAction() {
@@ -119,12 +131,16 @@ export default function ItemAction() {
   if (!orgId || !id || !type || !(type in TITLES)) return null;
 
   const title = TITLES[type];
-  const isAdjust = type === "count_adjustment";
+  const isAdjust = type === "count_adjustment" || type === "correction";
   const isTransfer = type === "transfer";
   const qty = Number.parseInt(quantity || "0", 10);
   const available = item.data?.total_quantity ?? 0;
   const wouldGoNegative =
-    (type === "used" || isTransfer) && qty > available;
+    (type === "used" ||
+      type === "damaged" ||
+      type === "disposed" ||
+      isTransfer) &&
+    qty > available;
 
   const qtyValid = isAdjust
     ? !Number.isNaN(qty) && qty !== 0
@@ -176,9 +192,13 @@ export default function ItemAction() {
     ? "Adjustment (+/−)"
     : isTransfer
       ? "Quantity to move"
-      : type === "received"
-        ? "Quantity received"
-        : "Quantity used";
+      : type === "received" || type === "returned"
+        ? "Quantity"
+        : type === "damaged"
+          ? "Quantity damaged"
+          : type === "disposed"
+            ? "Quantity disposed"
+            : "Quantity used";
 
   return (
     <Screen padded={false}>

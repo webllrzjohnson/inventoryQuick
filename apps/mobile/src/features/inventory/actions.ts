@@ -86,6 +86,7 @@ export interface CreateItemParams {
   barcode?: string | null;
   categoryId?: string | null;
   preferredBuildingId?: string | null;
+  reorderQty?: number | null;
   initialQuantity?: number;
 }
 
@@ -101,6 +102,7 @@ export async function createItem(params: CreateItemParams): Promise<string> {
       barcode: params.barcode?.trim() || null,
       category_id: params.categoryId ?? null,
       preferred_building_id: params.preferredBuildingId ?? null,
+      reorder_qty: params.reorderQty ?? null,
     })
     .select("*")
     .single();

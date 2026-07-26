@@ -16,6 +16,8 @@ export interface RecordTransactionParams {
   itemId: string;
   buildingId?: string | null;
   locationId?: string | null;
+  destBuildingId?: string | null;
+  destLocationId?: string | null;
   type: TransactionType;
   /** Positive quantity as entered by the user (signed for adjustments). */
   quantity: number;
@@ -42,6 +44,8 @@ export async function recordTransaction(
     item_id: params.itemId,
     building_id: params.buildingId ?? null,
     location_id: params.locationId ?? null,
+    dest_building_id: params.destBuildingId ?? null,
+    dest_location_id: params.destLocationId ?? null,
     type: params.type,
     quantity_delta: delta,
     notes: params.notes ?? null,
@@ -144,6 +148,36 @@ export async function createBuilding(
 
   const { SqliteSyncStorage } = await import("@/lib/sync/storage");
   await new SqliteSyncStorage().upsertRows("buildings", [data]);
+  void triggerSync();
+  return data.id as string;
+}
+
+export interface CreateLocationParams {
+  orgId: string;
+  buildingId: string;
+  name: string;
+  kind?: "room" | "cabinet" | "shelf" | "bin" | "vehicle" | "other";
+  parentId?: string | null;
+}
+
+export async function createStorageLocation(
+  params: CreateLocationParams,
+): Promise<string> {
+  const { data, error } = await supabase
+    .from("storage_locations")
+    .insert({
+      org_id: params.orgId,
+      building_id: params.buildingId,
+      name: params.name.trim(),
+      kind: params.kind ?? "other",
+      parent_id: params.parentId ?? null,
+    })
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+
+  const { SqliteSyncStorage } = await import("@/lib/sync/storage");
+  await new SqliteSyncStorage().upsertRows("storage_locations", [data]);
   void triggerSync();
   return data.id as string;
 }

@@ -53,6 +53,10 @@ export default function RootLayout() {
             options={{ presentation: "modal", title: "Record" }}
           />
           <Stack.Screen name="building/new" options={{ title: "New building" }} />
+          <Stack.Screen
+            name="location/new"
+            options={{ title: "New location" }}
+          />
         </Stack>
       </ThemeProvider>
     </QueryClientProvider>

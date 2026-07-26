@@ -239,6 +239,56 @@ export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   );
 }
 
+/** Horizontal wrap of large tappable choices (locations, buildings, kinds). */
+export function ChoiceChips<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T | null) => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={{ gap: Spacing.xs }}>
+      <AppText variant="secondary">{label}</AppText>
+      <View style={styles.chips}>
+        {options.map((opt) => {
+          const selected = value === opt.value;
+          return (
+            <Pressable
+              key={opt.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => onChange(selected ? null : opt.value)}
+              style={[
+                styles.chip,
+                {
+                  backgroundColor: selected ? theme.primary : theme.card,
+                  borderColor: selected ? theme.primary : theme.border,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  color: selected ? theme.onPrimary : theme.text,
+                  fontSize: 15,
+                  fontWeight: "600",
+                }}
+              >
+                {opt.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 export function Stat({ label, value, accent }: { label: string; value: string; accent?: string }) {
   const theme = useTheme();
   return (
@@ -296,6 +346,19 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingVertical: Spacing.xl * 2,
     paddingHorizontal: Spacing.lg,
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.sm,
+  },
+  chip: {
+    minHeight: TouchTarget - 8,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.sm,
+    borderWidth: 1,
+    justifyContent: "center",
   },
   stat: { flex: 1, gap: 4 },
 });

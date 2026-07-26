@@ -91,6 +91,30 @@ export default function ItemDetail() {
                   style={{ flex: 1 }}
                 />
               </View>
+              <View style={{ flexDirection: "row", gap: Spacing.sm }}>
+                <Button
+                  title="Transfer"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/item/[id]/action",
+                      params: { id, type: "transfer" },
+                    })
+                  }
+                  style={{ flex: 1 }}
+                />
+                <Button
+                  title="Adjust"
+                  variant="secondary"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/item/[id]/action",
+                      params: { id, type: "count_adjustment" },
+                    })
+                  }
+                  style={{ flex: 1 }}
+                />
+              </View>
               <AppText variant="heading">History</AppText>
             </View>
           ) : null

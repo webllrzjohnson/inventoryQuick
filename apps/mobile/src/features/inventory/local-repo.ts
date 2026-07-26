@@ -212,3 +212,46 @@ export async function listBuildings(orgId: string): Promise<BuildingRow[]> {
     [orgId],
   );
 }
+
+export interface LocationRow {
+  id: string;
+  building_id: string;
+  parent_id: string | null;
+  name: string;
+  /** Display path like "Shop / Shelf A" when a parent exists. */
+  label: string;
+}
+
+export async function listLocations(
+  orgId: string,
+  buildingId?: string | null,
+): Promise<LocationRow[]> {
+  const db = await getDb();
+  const params: string[] = [orgId];
+  let where = "l.org_id = ? and l.archived_at is null";
+  if (buildingId) {
+    where += " and l.building_id = ?";
+    params.push(buildingId);
+  }
+  const rows = await db.getAllAsync<{
+    id: string;
+    building_id: string;
+    parent_id: string | null;
+    name: string;
+    parent_name: string | null;
+  }>(
+    `select l.id, l.building_id, l.parent_id, l.name, p.name as parent_name
+     from storage_locations l
+     left join storage_locations p on p.id = l.parent_id
+     where ${where}
+     order by coalesce(p.name, l.name) collate nocase, l.name collate nocase`,
+    params,
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    building_id: row.building_id,
+    parent_id: row.parent_id,
+    name: row.name,
+    label: row.parent_name ? `${row.parent_name} / ${row.name}` : row.name,
+  }));
+}

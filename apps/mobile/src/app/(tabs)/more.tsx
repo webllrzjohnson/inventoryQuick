@@ -75,6 +75,11 @@ export default function MoreScreen() {
             onPress={() => router.push("/building/new")}
           />
           <Button
+            title="Add location"
+            variant="secondary"
+            onPress={() => router.push("/location/new")}
+          />
+          <Button
             title="Add item"
             variant="secondary"
             onPress={() => router.push("/item/new")}

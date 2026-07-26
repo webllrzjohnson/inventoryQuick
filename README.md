@@ -4,6 +4,10 @@ Offline-first parts and supplies inventory for building superintendents,
 maintenance teams, landlords, and property managers. iOS and Android from a
 single Expo codebase, backed by Supabase (Postgres + RLS).
 
+**Status (2026-07-26):** Phase 0–1 complete; Phase 2 partially shipped (scan,
+locations, transfer/adjust). See [docs/STATUS.md](docs/STATUS.md). Full product
+plan: [docs/plan.md](docs/plan.md).
+
 ## Repository layout
 
 - `apps/mobile` — Expo (React Native, TypeScript, Expo Router) app
@@ -12,7 +16,17 @@ single Expo codebase, backed by Supabase (Postgres + RLS).
 - `supabase/migrations` — database schema, RLS policies, and the atomic
   `apply_inventory_transactions` RPC
 - `supabase/tests` — pgTAP tests for tenant isolation and the ledger RPC
+- `docs/` — product plan and implementation status
 - `.agents/skills` — engineering workflow skills used by coding agents
+
+## What works today
+
+- Email/password auth (register, verify, reset) and workspace creation
+- Buildings, nested storage locations, inventory items
+- Stock actions: receive, use, transfer, count adjust (offline-capable via outbox)
+- Local SQLite cache + sync engine with pending/failed status UI
+- Tabs: Dashboard, Inventory, Scan (camera + manual barcode), Activity, More
+- Web smoke path uses sql.js (native uses on-disk expo-sqlite)
 
 ## Architecture in one paragraph
 
@@ -27,7 +41,7 @@ tenant isolation is enforced with Row Level Security on every table.
 
 ## Prerequisites
 
-- Node 20+, pnpm 9+
+- Node 20+, pnpm 9+ (repo pins `pnpm@11`)
 - Docker Desktop (for local Supabase)
 
 ## Getting started
@@ -35,18 +49,26 @@ tenant isolation is enforced with Row Level Security on every table.
 ```bash
 pnpm install
 
-# Start the local Supabase stack (Postgres, Auth, API)
+# Start the local Supabase stack (Postgres, Auth, API, Mailpit)
 pnpm db:start
 
 # Copy the env template and paste the anon key printed by db:start
 cp apps/mobile/.env.example apps/mobile/.env
 
-# Run the app (Expo Dev Client / simulator)
+# Run the app
 pnpm --filter mobile start
 ```
 
-Android emulators reach the host via `10.0.2.2`, so set
-`EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321` when running on Android.
+Then press `w` (web), `a` (Android), or `i` (iOS simulator on macOS).
+
+### Connecting devices to local Supabase
+
+| Target | `EXPO_PUBLIC_SUPABASE_URL` |
+| --- | --- |
+| Web / iOS simulator | `http://127.0.0.1:54321` |
+| Android emulator | `http://10.0.2.2:54321`, **or** keep `127.0.0.1` and run `adb reverse tcp:54321 tcp:54321` |
+
+Auth emails in local/dev land in Mailpit at `http://127.0.0.1:54324`.
 
 ## Tests
 
@@ -64,10 +86,16 @@ pnpm --filter @inventory/shared test:integration
 Device E2E lives in `apps/mobile/.maestro/vertical-slice.yaml` (requires a
 dev build on an emulator plus the local stack).
 
-The database tests and unit tests block CI. See `.github/workflows/ci.yml`.
+CI runs typecheck, unit tests, and database tests. See `.github/workflows/ci.yml`.
 
 ## Documentation
 
-The full product and implementation plan (schema, offline sync design,
-monetization, roadmap) lives in the project plan document; architecture
-decisions worth keeping should graduate into `docs/`.
+| Doc | Purpose |
+| --- | --- |
+| [docs/STATUS.md](docs/STATUS.md) | What is shipped vs next |
+| [docs/plan.md](docs/plan.md) | Full product & implementation plan |
+| [apps/mobile/README.md](apps/mobile/README.md) | Mobile app runbook |
+
+## License
+
+Private / unpublished — rights reserved by the repository owner unless otherwise stated.

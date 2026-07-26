@@ -1,0 +1,75 @@
+# Device E2E for the vertical slice. Requires:
+#   - a dev build of the app on an emulator/simulator
+#   - the local Supabase stack running (pnpm db:start)
+#   - MAESTRO_EMAIL set to a unique address per run, e.g.
+#     maestro test .maestro/vertical-slice.yaml -e MAESTRO_EMAIL=e2e-$(date +%s)@test.dev
+appId: com.inventoryquick.app
+---
+- launchApp:
+    clearState: true
+
+# Register
+- tapOn: "Create account"
+- tapOn: "Email"
+- inputText: ${MAESTRO_EMAIL}
+- tapOn: "Password"
+- inputText: "e2e-password-123"
+- tapOn: "Create account"
+
+# Create workspace
+- tapOn: "Workspace name"
+- inputText: "E2E Workspace"
+- tapOn: "Create workspace"
+
+# Create building
+- assertVisible: "Dashboard"
+- tapOn: "Add building"
+- tapOn: "Building name"
+- inputText: "E2E Towers"
+- tapOn: "Create building"
+
+# Create item with min stock 3
+- tapOn: "Add item"
+- tapOn: "Item name"
+- inputText: "LED Bulb 9W"
+- tapOn: "Minimum stock"
+- eraseText
+- inputText: "3"
+- tapOn: "Create item"
+
+# Receive 10
+- tapOn: "Inventory"
+- tapOn: "LED Bulb 9W"
+- tapOn: "Receive"
+- tapOn: "Quantity received"
+- inputText: "10"
+- tapOn: "Receive stock"
+- assertVisible: "10 each"
+
+# Use 4 -> balance 6, not low
+- tapOn: "Use"
+- tapOn: "Quantity used"
+- inputText: "4"
+- tapOn: "Use stock"
+- assertVisible: "6 each"
+- assertNotVisible: "LOW STOCK"
+
+# Go offline and use 4 more -> local balance 2, low stock, pending badge
+- setAirplaneMode: enabled
+- tapOn: "Use"
+- tapOn: "Quantity used"
+- inputText: "4"
+- tapOn: "Use stock"
+- assertVisible: "2 each"
+- assertVisible: "LOW STOCK"
+- assertVisible: "SYNC PENDING"
+
+# Reconnect -> automatic sync clears the pending badge
+- setAirplaneMode: disabled
+- tapOn: "Sync status.*"
+- extendedWaitUntil:
+    visible: "Synced"
+    timeout: 20000
+- assertNotVisible: "SYNC PENDING"
+- assertVisible: "2 each"
+- assertVisible: "LOW STOCK"
